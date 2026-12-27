@@ -29,6 +29,9 @@ import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
 import { MARKET_VOLUME_SERIES } from './data';
+import { AssetClassDiscovery } from './asset-class-discovery';
+import { ChromaGrid, type ChromaMarketItem } from './chroma-grid';
+import { CountryMarqueeBanner } from './country-marquee-banner';
 import {
   formatMoney,
   MARKET_META,
@@ -95,6 +98,102 @@ export function MarketplaceHome({
   // Duplicate instruments seamlessly for continuous infinite scroll loop
   const marqueeItems = [...tokenInstruments, ...tokenInstruments];
 
+  const marketCount = (market: MarketType) => opportunities.filter(o => o.market === market).length;
+  const marketTotalUsd = (market: MarketType) =>
+    opportunities
+      .filter(o => o.market === market)
+      .reduce((sum, o) => {
+        const fx = o.currency === 'EUR' ? 1.09 : o.currency === 'GBP' ? 1.27 : 1;
+        return sum + o.headlineAmount * fx;
+      }, 0);
+
+  const chromaMarkets: ChromaMarketItem[] = [
+    {
+      id: 'primary',
+      index: '01',
+      title: 'Primary Financing',
+      description: 'Finance verified receivables and eligible private-credit opportunities.',
+      bullets: [
+        'Invoice and trade receivables',
+        'Purchase order financing',
+        'Contractual receivables',
+        'Factoring opportunities',
+        'Working capital financing',
+      ],
+      cta: 'Explore financing opportunities',
+      route: '/marketplace/primary',
+      image: 'images/market-primary.jpg',
+      borderColor: '#60a5fa',
+      accentGlow: 'rgba(0, 82, 255, 0.34)',
+      gradient: 'linear-gradient(180deg, rgba(4,28,75,0.20) 0%, rgba(0,82,255,0.34) 55%, rgba(7,23,56,0.96) 100%)',
+      liveCount: marketCount('primary'),
+      metricLabel: `${formatMoney(marketTotalUsd('primary'), 'USD')} open for EOI`,
+    },
+    {
+      id: 'secondary',
+      index: '02',
+      title: 'Secondary Liquidity',
+      description: 'Discover and acquire existing investment positions and eligible receivable-backed interests.',
+      bullets: [
+        'Tokenised DRR positions',
+        'Private credit positions',
+        'Investor participation transfers',
+        'Portfolio transfers',
+        'RFQ and OTC opportunities',
+      ],
+      cta: 'Explore secondary market',
+      route: '/marketplace/secondary',
+      image: 'images/market-secondary.jpg',
+      borderColor: '#34d399',
+      accentGlow: 'rgba(16, 185, 129, 0.32)',
+      gradient: 'linear-gradient(180deg, rgba(4,28,75,0.18) 0%, rgba(16,185,129,0.28) 55%, rgba(7,23,56,0.96) 100%)',
+      liveCount: marketCount('secondary'),
+      metricLabel: `${formatMoney(marketTotalUsd('secondary'), 'USD')} tokenised float`,
+    },
+    {
+      id: 'liquidation',
+      index: '03',
+      title: 'Liquidation',
+      description: 'Discover distressed and defaulted financial exposures available for eligible acquisition or disposal.',
+      bullets: [
+        'Overdue receivables',
+        'Defaulted credit positions',
+        'Distressed portfolios',
+        'Discounted asset sales',
+        'Buyback and auction opportunities',
+      ],
+      cta: 'Explore liquidation opportunities',
+      route: '/marketplace/liquidation',
+      image: 'images/market-liquidation.jpg',
+      borderColor: '#fbbf24',
+      accentGlow: 'rgba(245, 158, 11, 0.30)',
+      gradient: 'linear-gradient(180deg, rgba(4,28,75,0.20) 0%, rgba(217,119,6,0.30) 55%, rgba(7,23,56,0.96) 100%)',
+      liveCount: marketCount('liquidation'),
+      metricLabel: `${formatMoney(marketTotalUsd('liquidation'), 'USD')} reserve value`,
+    },
+    {
+      id: 'recovery',
+      index: '04',
+      title: 'Recovery & Enforcement',
+      description: 'Connect financial exposures with qualified recovery and enforcement partners.',
+      bullets: [
+        'Commercial debt collection',
+        'Corporate debt recovery',
+        'Cross-border enforcement',
+        'Collateral recovery',
+        'Legal and restructuring mandates',
+      ],
+      cta: 'Explore recovery opportunities',
+      route: '/marketplace/recovery',
+      image: 'images/market-recovery.jpg',
+      borderColor: '#a78bfa',
+      accentGlow: 'rgba(139, 92, 246, 0.32)',
+      gradient: 'linear-gradient(180deg, rgba(4,28,75,0.22) 0%, rgba(99,102,241,0.30) 55%, rgba(7,23,56,0.96) 100%)',
+      liveCount: marketCount('recovery'),
+      metricLabel: `${formatMoney(marketTotalUsd('recovery'), 'USD')} under mandate`,
+    },
+  ];
+
   const q = heroQuery.trim().toLowerCase();
   const suggestions = q
     ? opportunities
@@ -121,6 +220,9 @@ export function MarketplaceHome({
           src={resolveAssetImage('images/hero-exchange.jpg')}
           alt=""
           aria-hidden="true"
+          loading="eager"
+          decoding="async"
+          fetchPriority="high"
           onError={handleImgFallback}
           className="pointer-events-none absolute inset-0 size-full object-cover object-center opacity-100 will-change-transform"
         />
@@ -245,7 +347,25 @@ export function MarketplaceHome({
         </motion.div>
       </section>
 
-      {/* 02 — LIVE TOKENISED DRR MARKET (Infinite horizontal marquee, pauses on hover) */}
+      {/* 01B — INFINITE COUNTRY CORRIDORS BANNER */}
+      <CountryMarqueeBanner
+        onSelectCountry={country => onNavigate(`/search?q=${encodeURIComponent(country)}`)}
+      />
+
+      {/* 02 — FOUR MARKETPLACE CATEGORIES (React Bits–style ChromaGrid right below Hero) */}
+      <section aria-label="Four marketplace categories">
+        <SectionHeader
+          eyebrow="Four Marketplace Categories"
+          title="Explore by financial market"
+          description="Hover any market to spotlight its scope. Every opportunity connects to a canonical Digital Receivable Record (DRR) across origination, secondary liquidity, liquidation, and recovery."
+        />
+        <ChromaGrid items={chromaMarkets} onNavigate={onNavigate} />
+      </section>
+
+      {/* 03 — DISCOVER BY ASSET CLASS (Extensible secondary discovery layer) */}
+      <AssetClassDiscovery onNavigate={onNavigate} />
+
+      {/* 04 — LIVE TOKENISED DRR MARKET (Infinite horizontal marquee, pauses on hover) */}
       <RevealSection>
       <section aria-label="Live tokenised DRR prices">
         <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2">
@@ -325,67 +445,7 @@ export function MarketplaceHome({
       </section>
       </RevealSection>
 
-      {/* 03 — FOUR MARKETPLACE CATEGORIES WITH STOCK VISUALS */}
-      <section>
-        <SectionHeader
-          eyebrow="Four Interconnected Markets"
-          title="Explore by financial market"
-          description="Every opportunity links to a universal Digital Receivable Record (DRR) across EOI origination, tokenised trading, liquidation auctions, and recovery mandates."
-        />
-        <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-4">
-          {MARKET_CARDS.map(({ key, icon: Icon, metricSuffix }) => {
-            const meta = MARKET_META[key];
-            const marketOps = opportunities.filter(o => o.market === key);
-            const totalUsd = marketOps.reduce((sum, o) => {
-              const fx = o.currency === 'EUR' ? 1.09 : o.currency === 'GBP' ? 1.27 : 1;
-              return sum + o.headlineAmount * fx;
-            }, 0);
-            return (
-              <button
-                key={key}
-                type="button"
-                onClick={() => onNavigate(meta.route)}
-                className="glass-card group flex h-full flex-col overflow-hidden rounded-2xl border border-white/85 text-left transition-all duration-200 hover:-translate-y-1 hover:border-primary/40 hover:shadow-[0_22px_48px_-24px_rgba(0,82,255,0.28)] dark:border-white/[0.11]"
-              >
-                <div className="relative aspect-[16/9] w-full overflow-hidden bg-[#0a1a3a]">
-                  <img
-                    src={resolveAssetImage(meta.image)}
-                    alt={meta.name}
-                    onError={handleImgFallback}
-                    className="size-full object-cover transition-transform duration-500 group-hover:scale-[1.06]"
-                  />
-                  <div
-                    aria-hidden="true"
-                    className="absolute inset-0 bg-gradient-to-t from-[#041c4b]/72 via-[#041c4b]/12 to-transparent"
-                  />
-                  <div className="absolute right-3 bottom-3 left-3 flex items-center justify-between gap-2">
-                    <span className="grid size-9 place-items-center rounded-xl bg-white/95 text-primary shadow-sm backdrop-blur-md">
-                      <Icon className="size-4.5" />
-                    </span>
-                    <span className="rounded-full bg-[#041c4b]/70 px-2.5 py-0.5 text-[10px] font-semibold text-white ring-1 ring-white/25 backdrop-blur-md">
-                      {marketOps.length} live
-                    </span>
-                  </div>
-                </div>
-                <div className="flex flex-1 flex-col gap-2 p-4">
-                  <h3 className="text-base font-semibold text-foreground group-hover:text-primary">{meta.name}</h3>
-                  <p className="text-xs leading-relaxed text-muted-foreground">{meta.tagline}</p>
-                  <div className="mt-auto flex items-center justify-between border-t border-border/50 pt-3 text-xs">
-                    <span className="font-semibold tabular-nums text-foreground">
-                      {formatMoney(totalUsd, 'USD')} <span className="font-normal text-muted-foreground">{metricSuffix}</span>
-                    </span>
-                    <span className="inline-flex items-center gap-1 font-semibold text-primary">
-                      Explore <ArrowUpRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
-                    </span>
-                  </div>
-                </div>
-              </button>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* 04 — FEATURED OPPORTUNITIES */}
+      {/* 05 — FEATURED OPPORTUNITIES */}
       <section>
         <SectionHeader
           eyebrow="Curated Selection"

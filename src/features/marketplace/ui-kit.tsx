@@ -178,6 +178,8 @@ export function OpportunityCard({
         <img
           src={resolveAssetImage(item.image)}
           alt={item.title}
+          loading="lazy"
+          decoding="async"
           onError={handleImgFallback}
           className="size-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
         />

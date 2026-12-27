@@ -5,7 +5,6 @@ import {
   ArrowLeftRight,
   BadgeCheck,
   Bell,
-  Bookmark,
   BriefcaseBusiness,
   Building2,
   CandlestickChart,
@@ -16,10 +15,12 @@ import {
   Info,
   Landmark,
   LogOut,
+  Mail,
   Menu,
   Repeat2,
   ShieldCheck,
   Sparkles,
+  Tag,
   Wallet,
   X,
 } from 'lucide-react';
@@ -72,9 +73,13 @@ const NAV_LINKS: DockNavItem[] = [
   { id: 'otc', title: 'Factoring & OTC Desk', path: '/otc', icon: ArrowLeftRight },
   { id: 'wallet', title: 'Wallet & Payments', path: '/wallet', icon: Wallet },
   { id: 'institutions', title: 'Institutional Directory', path: '/institutions', icon: Building2 },
-  { id: 'workspace', title: 'My BoldFi Workspace', path: '/my-boldfi', icon: BriefcaseBusiness },
+];
+
+const SECONDARY_LINKS: DockNavItem[] = [
+  { id: 'workspace', title: 'My Workspace', path: '/my-boldfi', icon: BriefcaseBusiness },
+  { id: 'about', title: 'About BoldFi', path: '/about', icon: Info },
+  { id: 'contact', title: 'Contact Us', path: '/about', icon: Mail },
   { id: 'support', title: 'Help & Support', path: '/support', icon: CircleHelp },
-  { id: 'about', title: 'About & Contact Us', path: '/about', icon: Info },
 ];
 
 export function TopNav({
@@ -111,6 +116,7 @@ export function TopNav({
     if (id === 'workspace') return currentPath.startsWith('/my-boldfi') || currentPath.startsWith('/transactions');
     if (id === 'support') return currentPath.startsWith('/support');
     if (id === 'about') return currentPath.startsWith('/about');
+    if (id === 'contact') return currentPath.startsWith('/contact');
     return currentPath.startsWith(`/marketplace/${id}`);
   };
 
@@ -135,7 +141,7 @@ export function TopNav({
         </div>
 
         <TooltipProvider delayDuration={180}>
-          <div className="relative flex h-[60px] items-center justify-between gap-2 px-3 sm:px-4 lg:grid lg:h-[64px] lg:grid-cols-[minmax(190px,1fr)_auto_minmax(190px,1fr)] lg:gap-4 lg:px-4">
+          <div className="relative flex h-[60px] items-center justify-between gap-2 px-3 sm:px-4 lg:grid lg:h-[64px] lg:grid-cols-[minmax(150px,1fr)_auto_minmax(280px,1fr)] lg:gap-4 lg:px-4">
             {/* BRAND IDENTITY — crisp unclipped B ribbon mark optically centered */}
             <div className="flex min-w-0 items-center">
               <button
@@ -218,71 +224,105 @@ export function TopNav({
               </div>
             </nav>
 
-            {/* RIGHT ACTIONS — uniform circular glass pills */}
-            <div className="flex min-w-0 items-center justify-end justify-self-end gap-1.5">
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    aria-label="Saved watchlist"
-                    onClick={() => onNavigate('/my-boldfi?tab=opportunities')}
-                    className={actionCircleButton}
-                  >
-                    <Bookmark className="size-[16px]" />
-                    {savedCount > 0 && (
-                      <span className="absolute -right-0.5 -top-0.5 grid size-4 place-items-center rounded-full bg-primary text-[9px] font-bold text-white ring-2 ring-white dark:ring-[#0d1728]">
-                        {savedCount}
-                      </span>
-                    )}
-                  </Button>
-                </TooltipTrigger>
-                <TooltipContent side="bottom" sideOffset={12} className={tooltipPanelClass}>
-                  Saved Watchlist
-                </TooltipContent>
-              </Tooltip>
+            {/* SECONDARY UTILITY GLASS NAV DOCK + ACCOUNT */}
+            <div className="flex min-w-0 items-center justify-end justify-self-end gap-2">
+              <div
+                aria-label="Secondary navigation dock"
+                className="flex items-center gap-0.5 rounded-full border border-white/80 bg-white/52 p-1 shadow-[inset_0_1px_0_rgba(255,255,255,0.92),0_6px_18px_-12px_rgba(15,23,42,0.20)] backdrop-blur-xl dark:border-white/[0.10] dark:bg-white/[0.04]"
+              >
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      aria-label="Notifications"
+                      onClick={onOpenNotifications}
+                      className={dockIconButton}
+                    >
+                      <Bell className="size-[16px]" />
+                      {unreadCount > 0 && (
+                        <span className="absolute right-0.5 top-0.5 grid size-3.5 place-items-center rounded-full bg-rose-500 text-[8.5px] font-bold text-white ring-2 ring-white dark:ring-[#0d1728]">
+                          {unreadCount}
+                        </span>
+                      )}
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent side="bottom" sideOffset={12} className={tooltipPanelClass}>
+                    Notifications
+                  </TooltipContent>
+                </Tooltip>
 
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    aria-label="Notifications"
-                    onClick={onOpenNotifications}
-                    className={actionCircleButton}
-                  >
-                    <Bell className="size-[16px]" />
-                    {unreadCount > 0 && (
-                      <span className="absolute -right-0.5 -top-0.5 grid size-4 place-items-center rounded-full bg-rose-500 text-[9px] font-bold text-white ring-2 ring-white dark:ring-[#0d1728]">
-                        {unreadCount}
-                      </span>
-                    )}
-                  </Button>
-                </TooltipTrigger>
-                <TooltipContent side="bottom" sideOffset={12} className={tooltipPanelClass}>
-                  Notifications
-                </TooltipContent>
-              </Tooltip>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      aria-label="Saved labels and watchlist"
+                      onClick={() => onNavigate('/my-boldfi?tab=opportunities')}
+                      className={dockIconButton}
+                    >
+                      <Tag className="size-[15.5px]" />
+                      {savedCount > 0 && (
+                        <span className="absolute right-0.5 top-0.5 grid size-3.5 place-items-center rounded-full bg-primary text-[8.5px] font-bold text-white ring-2 ring-white dark:ring-[#0d1728]">
+                          {savedCount}
+                        </span>
+                      )}
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent side="bottom" sideOffset={12} className={tooltipPanelClass}>
+                    Labels &amp; Saved
+                  </TooltipContent>
+                </Tooltip>
 
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    aria-label="BoldFi AI Assistant"
-                    onClick={onOpenAssistant}
-                    className={cn(
-                      actionCircleButton,
-                      'border-primary/25 bg-gradient-to-br from-white/95 via-primary/[0.08] to-cyan-400/[0.16] text-primary shadow-[0_6px_16px_-8px_rgba(0,82,255,0.4),inset_0_1px_0_rgba(255,255,255,0.95)] hover:border-primary/45 hover:from-primary/[0.10] hover:to-cyan-400/[0.22] hover:text-primary',
-                    )}
-                  >
-                    <Sparkles className="size-[16px]" />
-                  </Button>
-                </TooltipTrigger>
-                <TooltipContent side="bottom" sideOffset={12} className={tooltipPanelClass}>
-                  BoldFi AI Assistant
-                </TooltipContent>
-              </Tooltip>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      aria-label="BoldFi AI Assistant"
+                      onClick={onOpenAssistant}
+                      className={cn(
+                        dockIconButton,
+                        'border border-primary/20 bg-gradient-to-br from-white/90 via-primary/[0.08] to-cyan-400/[0.16] text-primary shadow-[0_4px_12px_-6px_rgba(0,82,255,0.4)] hover:border-primary/40 hover:text-primary',
+                      )}
+                    >
+                      <Sparkles className="size-[15.5px]" />
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent side="bottom" sideOffset={12} className={tooltipPanelClass}>
+                    BoldFi AI Assistant
+                  </TooltipContent>
+                </Tooltip>
+
+                <span className="mx-0.5 hidden h-4 w-px bg-foreground/10 sm:block" aria-hidden="true" />
+
+                {SECONDARY_LINKS.map(item => {
+                  const Icon = item.icon;
+                  const active = isNavActive(item.id);
+                  return (
+                    <Tooltip key={item.id}>
+                      <TooltipTrigger asChild>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          aria-label={item.title}
+                          onClick={() => onNavigate(item.path)}
+                          className={cn(
+                            dockIconButton,
+                            'hidden sm:flex',
+                            active && 'bg-primary/12 text-primary hover:bg-primary/16 hover:text-primary',
+                          )}
+                        >
+                          <Icon className="size-[15.5px]" />
+                        </Button>
+                      </TooltipTrigger>
+                      <TooltipContent side="bottom" sideOffset={12} className={tooltipPanelClass}>
+                        {item.title}
+                      </TooltipContent>
+                    </Tooltip>
+                  );
+                })}
+              </div>
 
               <Separator orientation="vertical" className="mx-0.5 hidden h-6 opacity-45 sm:block" />
 
@@ -467,7 +507,7 @@ export function TopNav({
       {mobileOpen && (
         <div className="mx-auto mt-2 max-w-[1440px] rounded-2xl border border-white/85 bg-white/95 p-3 shadow-[0_24px_56px_-20px_rgba(15,23,42,0.34)] backdrop-blur-2xl lg:hidden dark:border-white/[0.12] dark:bg-[#0d1728]/95">
           <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3">
-            {NAV_LINKS.map(link => {
+            {[...NAV_LINKS, ...SECONDARY_LINKS].map(link => {
               const Icon = link.icon;
               return (
                 <button

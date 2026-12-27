@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
 import { ArrowUp } from 'lucide-react';
 import { toast } from 'sonner';
@@ -16,22 +16,70 @@ import {
   OPPORTUNITIES,
   TOKEN_INSTRUMENTS,
 } from '@/features/marketplace/data';
-import { AboutContactPage } from '@/features/marketplace/about-contact';
 import { AiAssistantDrawer } from '@/features/marketplace/ai-assistant';
 import { LoginModal } from '@/features/marketplace/login-modal';
-import { AssetDetailPage } from '@/features/marketplace/asset-detail';
-import { MarketDirectoryPage } from '@/features/marketplace/market-directory';
 import { MarketplaceHome } from '@/features/marketplace/marketplace-home';
-import { MyBoldFiPage, TransactionDetailPage } from '@/features/marketplace/my-boldfi';
-import { OtcDeskShell } from '@/features/marketplace/otc/otc-desk-shell';
-import { LiquidationMarketplaceShell } from '@/features/marketplace/liquidation/liquidation-marketplace';
-import { PrimaryMarketplaceShell } from '@/features/marketplace/primary/primary-marketplace';
-import { RecoveryMarketplaceShell } from '@/features/marketplace/recovery/recovery-marketplace';
-import { SecondaryMarketplaceShell } from '@/features/marketplace/secondary/secondary-marketplace';
-import { GlobalSearchPage, InstitutionsPage } from '@/features/marketplace/search-institutions';
-import { SupportCenterPage } from '@/features/marketplace/support-center';
-import { TradingDeskShell } from '@/features/marketplace/trade/trading-desk-shell';
 import { TopNav } from '@/features/marketplace/top-nav';
+
+const AboutContactPage = lazy(() =>
+  import('@/features/marketplace/about-contact').then(m => ({ default: m.AboutContactPage })),
+);
+const AssetDetailPage = lazy(() =>
+  import('@/features/marketplace/asset-detail').then(m => ({ default: m.AssetDetailPage })),
+);
+const MarketDirectoryPage = lazy(() =>
+  import('@/features/marketplace/market-directory').then(m => ({ default: m.MarketDirectoryPage })),
+);
+const MyBoldFiPage = lazy(() =>
+  import('@/features/marketplace/my-boldfi').then(m => ({ default: m.MyBoldFiPage })),
+);
+const TransactionDetailPage = lazy(() =>
+  import('@/features/marketplace/my-boldfi').then(m => ({ default: m.TransactionDetailPage })),
+);
+const OtcDeskShell = lazy(() =>
+  import('@/features/marketplace/otc/otc-desk-shell').then(m => ({ default: m.OtcDeskShell })),
+);
+const LiquidationMarketplaceShell = lazy(() =>
+  import('@/features/marketplace/liquidation/liquidation-marketplace').then(m => ({ default: m.LiquidationMarketplaceShell })),
+);
+const PrimaryMarketplaceShell = lazy(() =>
+  import('@/features/marketplace/primary/primary-marketplace').then(m => ({ default: m.PrimaryMarketplaceShell })),
+);
+const RecoveryMarketplaceShell = lazy(() =>
+  import('@/features/marketplace/recovery/recovery-marketplace').then(m => ({ default: m.RecoveryMarketplaceShell })),
+);
+const SecondaryMarketplaceShell = lazy(() =>
+  import('@/features/marketplace/secondary/secondary-marketplace').then(m => ({ default: m.SecondaryMarketplaceShell })),
+);
+const GlobalSearchPage = lazy(() =>
+  import('@/features/marketplace/search-institutions').then(m => ({ default: m.GlobalSearchPage })),
+);
+const InstitutionsPage = lazy(() =>
+  import('@/features/marketplace/search-institutions').then(m => ({ default: m.InstitutionsPage })),
+);
+const SupportCenterPage = lazy(() =>
+  import('@/features/marketplace/support-center').then(m => ({ default: m.SupportCenterPage })),
+);
+const TradingDeskShell = lazy(() =>
+  import('@/features/marketplace/trade/trading-desk-shell').then(m => ({ default: m.TradingDeskShell })),
+);
+const WalletShell = lazy(() =>
+  import('@/features/marketplace/wallet/wallet-shell').then(m => ({ default: m.WalletShell })),
+);
+
+function RouteLoadingFallback() {
+  return (
+    <div className="mx-auto w-full max-w-[1440px] space-y-6 px-4 py-8 sm:px-6 lg:px-10">
+      <div className="h-12 w-full animate-pulse rounded-full border border-white/60 bg-white/55 backdrop-blur-xl dark:bg-white/[0.06]" />
+      <div className="h-64 w-full animate-pulse rounded-[28px] border border-white/60 bg-white/55 backdrop-blur-xl dark:bg-white/[0.06]" />
+      <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-4">
+        {[0, 1, 2, 3].map(i => (
+          <div key={i} className="h-56 animate-pulse rounded-2xl border border-white/60 bg-white/55 backdrop-blur-xl dark:bg-white/[0.06]" />
+        ))}
+      </div>
+    </div>
+  );
+}
 import type {
   MarketType,
   OfferRecord,
@@ -47,7 +95,6 @@ import {
   NotificationDrawer,
   OfferModal,
 } from '@/features/marketplace/ui-kit';
-import { WalletShell } from '@/features/marketplace/wallet/wallet-shell';
 
 function readRoute(): string {
   const hash = window.location.hash.slice(1);
@@ -534,17 +581,19 @@ export function App() {
 
       <main className="flex-1">
         <MarketplaceErrorBoundary resetKey={path} onGoHome={() => navigate('/marketplace')}>
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.div
-              key={routeGroupKey}
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -6 }}
-              transition={{ duration: 0.2, ease: MOTION_EASE }}
-            >
-              {renderPage()}
-            </motion.div>
-          </AnimatePresence>
+          <Suspense fallback={<RouteLoadingFallback />}>
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div
+                key={routeGroupKey}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.2, ease: MOTION_EASE }}
+              >
+                {renderPage()}
+              </motion.div>
+            </AnimatePresence>
+          </Suspense>
         </MarketplaceErrorBoundary>
       </main>
 
